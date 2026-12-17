@@ -1,31 +1,47 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty: Just One More Dependency.
+"""Just One More Dependency — a one-line joke for make.fun.
 
-Repo: xg7/makefun-dependency
-One-line joke about a tiny dependency that drags in 47 friends.
+The joke: a single tiny package that quietly drags in 47 friends,
+three native builds, and a README that just says "trust me".
 """
 
-from pathlib import Path
+import os
 
-ENTRY = (
+JOKE = (
     "It's just one tiny package, I promise. It only brings 47 friends, "
     "three native builds, and a README that says trust me."
 )
 
-# The gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters.
-# One tiny package, 47 friends.
-# Written in a fresh session for the 17 Dec 2026 round.
-assert 1 <= len(ENTRY) <= 200, "entry must be 1-200 characters"
-assert ENTRY == ENTRY.strip(), "entry must not start or end with whitespace"
+MIN_LEN = 1
+MAX_LEN = 200
 
 
-def main() -> None:
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(ENTRY, encoding="utf-8")
-    print(f"Wrote {len(ENTRY)} chars to {out}")
-    print(ENTRY)
+def check_length(text):
+    size = len(text)
+    if not MIN_LEN <= size <= MAX_LEN:
+        raise ValueError(
+            "entry must be %d-%d characters, got %d" % (MIN_LEN, MAX_LEN, size)
+        )
+    if text != text.strip():
+        raise ValueError("entry must not start or end with whitespace")
+    return size
+
+
+def save_entry(text, target="/output/entry.txt"):
+    folder = os.path.dirname(target)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return target
+
+
+def run():
+    size = check_length(JOKE)
+    saved = save_entry(JOKE)
+    print("Saved %d characters to %s" % (size, saved))
+    print(JOKE)
 
 
 if __name__ == "__main__":
-    main()
+    run()
